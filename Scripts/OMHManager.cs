@@ -102,7 +102,7 @@ public class OMHManager
     /*
      The very first time DFU loads the game after being opened, it builds the interior scene before interacting with mods.
      This creates a case where NPCs repopulate player-owned homes if the player saves inside them, exits the game, reopens it, and loads their save.
-     If they load the game again, the NPCs will disappear.
+     If they load the game again or exit and re-enter, the NPCs will disappear (I haven't tested this case in a while so it may or may not fix on reload).
 
      The game does this because this mod clears DaggerfallBankManager.Houses[].
      A side effect of this is that it sets DaggerfallBankManager.OwnsHouse to false, though that doesn't cause the NPC issue.
@@ -111,20 +111,14 @@ public class OMHManager
      The Prefix for KnightlyOrder.ReceiveHouse() would involve Harmony Traverse and repeating a lot of code,
      and Prefixing DaggerfallBankingWindow.BuyHouseButton_OnMouseClick() is also unnecessarily complex.
 
-     I've confirmed through testing that there's possibly at least one mod that implements something like this as well,
-     but in all buildings (or some kind of bug that makes this same respawn happen).
-     At first I thought it might be Beautiful Cities/Villages, but I'm not sure, because I tested it in a big mod list and haven't narrowed it down,
-     but it happened with this mod never having been enabled on that save.
-
-     UPDATE: After releasing the mod, I realized this resets vanilla containers, so I'm going to have to come up with a solution. Sorry to anyone affected.
+     In release v1.0.0, I thought I'd solved this by using PlayerEnterExit.RespawnPlayer(). That ended up deleting vanilla container loot data, as well as possibly contributing to lag.
+     After spending several hours trying to solve the problem within the interior side, I realized the solution all along was to just warp outside. Working with loot on the interior side
+     gets a little complex. The alternative to this workaround is telling users not to save inside their own homes.
      */
     public void Workaround()
     {
-        int worldX = GameManager.Instance.PlayerGPS.WorldX;
-        int worldZ = GameManager.Instance.PlayerGPS.WorldZ;
-
         PlayerEnterExit playerEnterExit = GameManager.Instance.PlayerEnterExit;
-        playerEnterExit.RespawnPlayer(worldX, worldZ, false, true, playerEnterExit.ExteriorDoors);
+        playerEnterExit.TransitionExterior();
     }
 
     public bool HasAHomeAtMapID(int mapID)
