@@ -115,6 +115,8 @@ public class OMHManager
      but in all buildings (or some kind of bug that makes this same respawn happen).
      At first I thought it might be Beautiful Cities/Villages, but I'm not sure, because I tested it in a big mod list and haven't narrowed it down,
      but it happened with this mod never having been enabled on that save.
+
+     UPDATE: After releasing the mod, I realized this resets vanilla containers, so I'm going to have to come up with a solution. Sorry to anyone affected.
      */
     public void Workaround()
     {
